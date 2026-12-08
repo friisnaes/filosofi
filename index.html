@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Byggepladen – Friisnæs</title>
+<meta name="description" content="Byggepladen: et interaktivt overblik over hvordan filosofien Karakter · Disciplin · Klarhed, boguniverserne, værktøjerne og leverancen hos Friisnæs hænger sammen.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="author" content="Thomas Friisnæs">
+<meta name="theme-color" content="#111111">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Byggepladen – Friisnæs">
+<meta property="og:description" content="Filosofi, universer, værktøjer og leverance – sådan hænger det sammen.">
+<meta property="og:url" content="https://friisnaes.github.io/filosofi/">
+<meta property="og:locale" content="da_DK">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23c0392b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rolig, saglig, C-level – hans egen sort/rød-designlinje
+   IDEA: en LEGO-byggeplade – universer er klodser med knopper, leverancen er bundpladen
+   PICTURE: tavlen med tre koblinger øverst, klodser i kolonner, mørk bundplade nederst og ledninger ved klik
+   COLOUR and TYPE: varm hvid/sort, rød = Karakter, sort = Disciplin, blågrå = Klarhed, terrakotta = forfatterskab; Playfair + Outfit
+   LAYOUT: faner (Kortet, Flowet, Overlap, Koncentration); panel til højre over 1000px, under tavlen ellers */
+:root{color-scheme:light dark;--bg:light-dark(#fafaf8,#131313);--ink:light-dark(#111,#efede8);--mut:light-dark(#66635e,#a29f99);--line:light-dark(#e3e0d9,#2d2d2d);--card:light-dark(#fff,#1c1c1c);--k:light-dark(#c0392b,#e2584a);--d:light-dark(#111,#e6e4df);--l:light-dark(#4a6274,#8fb0c4);--f:light-dark(#9e401e,#d27b55);--plate:light-dark(#111,#0b0b0b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.inner{max-width:1240px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid var(--k);outline-offset:2px}
+.chip{display:inline-block;font-size:13px;padding:3px 9px;border:1px solid var(--line);border-radius:99px;margin:0 6px 6px 0;background:var(--card)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding-bottom:0}
+.top .who{color:var(--mut);font-size:14px;margin:0 0 10px}
+.top h1{font-size:clamp(32px,5vw,52px);max-width:16ch}
+.lede{font-size:17px;max-width:62ch;color:var(--mut);margin:14px 0 20px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 22px}
+.stats div{font-size:14px;color:var(--mut)}.stats b{display:block;font:700 28px/1 "Playfair Display",serif;color:var(--ink)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{background:none;border:0;padding:12px 14px;min-height:44px;font-size:15px;color:var(--mut);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--k);font-weight:500}
+</style>
+<header class="band top"><div class="inner">
+  <p class="who">Friisnæs · Karakter · Disciplin · Klarhed</p>
+  <h1>Én kobling. Fire linjer. Én bundplade.</h1>
+  <p class="lede">Sådan hænger filosofien, universerne, værktøjerne og leverancen sammen – og hvor værdien kan hobe sig op i stedet for at sprede sig. Klik på en klods eller en del af bundpladen for at se forbindelserne.</p>
+  <div class="stats" id="stats"></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-v="kort" aria-selected="true">Kortet</button>
+    <button role="tab" data-v="flow" aria-selected="false">Flowet</button>
+    <button role="tab" data-v="overlap" aria-selected="false">Overlap</button>
+    <button role="tab" data-v="koncentration" aria-selected="false">Koncentration</button>
+  </nav>
+</div></header>
+
+<style>
+.view[hidden]{display:none}
+.wrap{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.wrap{grid-template-columns:minmax(0,1fr) 320px}}
+.board{position:relative}
+#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:visible}
+#wires path{fill:none;stroke-width:2;stroke-linecap:round;opacity:.8}
+.phil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:8px}
+.knob{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:12px 10px;text-align:left;min-height:44px;display:flex;gap:10px;align-items:center}
+.knob i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--pc);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.25)}
+.knob b{font-weight:600}.knob span{display:block;font-size:13px;color:var(--mut);line-height:1.3}
+.knob[aria-pressed=true]{border-color:var(--pc);box-shadow:0 0 0 1px var(--pc)}
+.hint{font-size:13px;color:var(--mut);margin:0 0 18px}
+.cols{display:grid;gap:22px 14px;grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.cols{grid-template-columns:minmax(0,1fr)}.phil{grid-template-columns:minmax(0,1fr)}}
+.col h3{font-size:19px;margin-bottom:2px}.col>p{font-size:13px;color:var(--mut);margin:0 0 14px;line-height:1.35}
+.brick{position:relative;z-index:1;display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--pc);border-radius:4px 4px 6px 6px;padding:12px 12px 10px;margin-top:16px;transition:opacity .2s,transform .2s}
+.brick .st{position:absolute;top:-10px;left:10px;display:flex;gap:6px}
+.brick .st i{width:16px;height:7px;border-radius:3px 3px 0 0;background:var(--pc)}
+.brick b{display:block;font-weight:500;line-height:1.3}
+.brick small{display:block;color:var(--mut);font-size:13px;margin-top:3px}
+.brick .v{display:inline-block;font-size:12px;margin-top:7px;padding:1px 7px;border-radius:99px;border:1px solid var(--line)}
+.brick .v.kerne{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.brick .sec{position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--sc)}
+.brick.on{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.12);border-color:var(--pc)}
+.dim{opacity:.28}
+.plate{position:relative;z-index:1;margin-top:34px;background:var(--plate);color:#f5f4f0;border-radius:10px;padding:18px 14px 14px;background-image:radial-gradient(circle at 12px 12px,rgba(255,255,255,.08) 4px,transparent 5px);background-size:24px 24px}
+.plate h3{font-size:19px;color:#f5f4f0;margin:0 4px 2px}.plate>p{font-size:13px;color:#b9b6b0;margin:0 4px 14px}
+.levs{display:grid;gap:10px;grid-template-columns:1fr 1fr 1.2fr 1.6fr 1.2fr}
+@media(max-width:900px){.levs{grid-template-columns:repeat(2,minmax(0,1fr))}.lev.core{grid-column:1/-1}}
+.lev{background:#1d1d1d;border:1px solid #3a3a3a;border-radius:6px;padding:12px;text-align:left;color:#f5f4f0;min-height:44px}
+.lev b{display:block;font-weight:500}.lev span{display:block;font-size:13px;color:#b9b6b0;line-height:1.35;margin-top:3px}
+.lev.core{background:#2a1513;border-color:#c0392b}
+.lev.plan{border-style:dashed}
+.lev.on{box-shadow:0 0 0 2px #e2584a}
+</style>
+<main>
+<section class="view band" id="v-kort"><div class="inner wrap">
+  <div>
+    <div class="board" id="board">
+      <svg id="wires" aria-hidden="true"></svg>
+      <div class="phil" id="phil"></div>
+      <p class="hint">Koblingen øverst er knopperne: hvert univers skal klikke i mindst én af dem. Lille prik øverst til højre på en klods = anden kobling.</p>
+      <div class="cols" id="cols"></div>
+      <div class="plate" id="plate">
+        <h3>Bundpladen – leverancen</h3>
+        <p>80/20: de nederste 40 % gratis, de næste 40 % abonnement, de øverste 20 % + overlappet er dig. Herpå bygges alt.</p>
+        <div class="levs" id="levs"></div>
+      </div>
+    </div>
+  </div>
+  <aside id="panel"></aside>
+</div></section>
+
+<style>
+#panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;align-self:start}
+@media(min-width:1000px){#panel{position:sticky;top:16px}}
+#panel h3{font-size:22px;margin-bottom:4px}
+#panel .s{color:var(--mut);font-size:14px;margin:0 0 12px}
+#panel h4{font-size:13px;font-weight:600;margin:16px 0 6px;color:var(--mut)}
+#panel p{margin:0 0 8px}
+#panel select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+#panel .lnk{background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;text-align:left}
+#panel .lg{display:flex;align-items:center;gap:8px;font-size:14px;margin:4px 0}
+#panel .lg i{width:14px;height:6px;border-radius:2px;background:var(--pc)}
+.close{float:right;border:1px solid var(--line);background:none;border-radius:6px;min-height:36px;padding:0 10px;font-size:13px}
+</style>
+
+<style>
+.steps{display:grid;gap:12px;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:8px}
+@media(max-width:1000px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;position:relative}
+.step .n{font:700 34px/1 "Playfair Display",serif;color:var(--k)}
+.step h3{font-size:19px;margin:6px 0 4px}.step p{font-size:14px;color:var(--mut);margin:0 0 10px;line-height:1.4}
+.step ul{margin:0;padding-left:18px;font-size:14px}.step li{margin-bottom:4px}
+.step.base{background:var(--plate);color:#f5f4f0;border-color:var(--plate)}.step.base p{color:#b9b6b0}
+.step.neck{border-color:var(--k);box-shadow:0 0 0 1px var(--k)}
+.flag{display:inline-block;font-size:12px;background:var(--k);color:#fff;border-radius:99px;padding:2px 8px;margin-bottom:6px}
+.loop{margin-top:18px;border:1px dashed var(--mut);border-radius:8px;padding:14px 16px;display:flex;gap:14px;align-items:center}
+.loop svg{flex:none;width:44px;height:44px}
+.loop p{margin:0;font-size:15px}
+.note{font-size:15px;max-width:70ch}
+</style>
+<section class="view band" id="v-flow" hidden><div class="inner">
+  <h2 style="font-size:clamp(26px,3.4vw,36px)">Kundens vej – fra opmærksomhed til bundplade</h2>
+  <p class="note" style="color:var(--mut)">Hvert trin skal gøre det næste mere sandsynligt. Rammen er din egen: ingen kanvas, ét personligt brev med en klar invitation – og modtageren vælger selv næste skridt.</p>
+  <div class="steps" id="steps"></div>
+  <div class="loop"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M34 14a14 14 0 1 0 3 12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M28 12l7 2-2 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <p><b>Kunder giver kunder.</b> I over 20 år har forretningen kørt på henvisninger. Det er den stærkeste ledning på pladen – trin 5 og 6 fører tilbage til trin 1 uden at du gør noget. Universerne skal forstærke den, ikke erstatte den.</p></div>
+</div></section>
+
+<style>
+table.mx{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
+.mx th,.mx td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}
+.mx th:first-child,.mx td:first-child{text-align:left}
+.mx thead th{font-weight:600;font-size:13px;color:var(--mut);vertical-align:bottom}
+.mx tr.grp td{background:var(--card);font-weight:600;text-align:left;padding-top:14px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--pc)}
+.dot.ring{background:none;border:2px solid var(--pc)}
+.zones{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));margin:8px 0 28px}
+.zone{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+.zone h3{font-size:20px}.zone .d{color:var(--mut);font-size:14px;margin:2px 0 10px}
+.zone p{font-size:14px;margin:0 0 8px}.zone .mv{border-top:1px solid var(--line);padding-top:8px}
+</style>
+<section class="view band" id="v-overlap" hidden><div class="inner">
+  <h2 style="font-size:clamp(26px,3.4vw,36px)">Hvor universerne overlapper</h2>
+  <p class="note" style="color:var(--mut)">Fire linjer går på tværs af koblingerne. Universer på samme linje deler køber og budskab – de bør fremstå som én linje, ikke som separate tilbud.</p>
+  <div class="zones" id="zones"></div>
+  <h3 style="font-size:22px;margin-bottom:10px">Matrix: kobling og leverance</h3>
+  <p class="note" style="color:var(--mut);font-size:14px;margin-top:0">Fyldt prik = primær kobling eller leverance. Ring = sekundær kobling.</p>
+  <div class="scroll"><table class="mx" id="mx"></table></div>
+</div></section>
+
+<style>
+.kgrid{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr));margin:10px 0 28px}
+@media(max-width:900px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.kgrid{grid-template-columns:minmax(0,1fr)}}
+.kc{border:1px solid var(--line);border-radius:8px;padding:16px;background:var(--card)}
+.kc h3{font-size:20px}.kc .d{font-size:14px;color:var(--mut);margin:2px 0 10px}
+.kc ul{margin:0;padding-left:18px;font-size:14px}.kc li{margin-bottom:5px}
+.kc.k1{background:var(--ink);color:var(--bg);border-color:var(--ink)}.kc.k1 .d{color:inherit;opacity:.7}
+.test{border-left:3px solid var(--k);padding:4px 0 4px 18px;max-width:70ch}
+.test ol{padding-left:20px}.test li{margin-bottom:6px}
+.reset{background:none;border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px;font-size:14px;margin-top:10px}
+</style>
+<section class="view band" id="v-koncentration" hidden><div class="inner">
+  <h2 style="font-size:clamp(26px,3.4vw,36px)">Koncentrér fundamentet. Ekspandér mulighederne.</h2>
+  <p class="note" style="color:var(--mut)">Domme er mit forslag ud fra det, du har fortalt. Ret dem på Kortet: klik en klods og vælg din egen dom – oversigten her følger med og huskes i din browser.</p>
+  <div class="kgrid" id="kgrid"></div>
+  <div class="test">
+    <h3 style="font-size:22px;margin-bottom:6px">Compounding-testen for alt nyt</h3>
+    <p style="margin:0 0 8px">Før Serie 08, et nyt værktøj eller et nyt motorelement bygges:</p>
+    <ol>
+      <li><b>Kobling:</b> Hvilken af Karakter, Disciplin og Klarhed bygger det på?</li>
+      <li><b>Forstærkning:</b> Gør det mindst ét eksisterende univers mere værd for den samme læser?</li>
+      <li><b>Flow:</b> Fører det kunden ét trin nærmere bundpladen?</li>
+    </ol>
+    <p>Et nej til blot ét af spørgsmålene betyder: det venter. Ikke nej – bare ikke nu.</p>
+  </div>
+  <button class="reset" id="reset">Nulstil mine domme til forslaget</button>
+</div></section>
+</main>
+<footer class="band" style="padding-top:0"><div class="inner" style="border-top:1px solid var(--line);padding-top:16px;font-size:13px;color:var(--mut)">© 2026 Friisnæs · <a href="https://friisnaes.com" style="color:inherit">friisnaes.com</a> · Internt arbejdsværktøj</div></footer>
+
+<script>
+{
+const P={K:{n:'Karakter',c:'var(--k)',s:'Hvem du er, når det gælder'},D:{n:'Disciplin',c:'var(--d)',s:'Det, der bliver gjort – også uden motivation'},L:{n:'Klarhed',c:'var(--l)',s:'At se det, der faktisk sker'},F:{n:'Forfatterskab & eget brand',c:'var(--f)',s:'Egen hylde – uden for bundpladen'}};
+const LEV=[
+ {id:'free',n:'Gratis værktøjer',s:'Nederste 40 % · døråbnere',f:'Trin 2 · Mærk det selv',x:'Værktøjskassen (Spor 1–4: ledelse af andre, af dig selv, blinde vinkler, coachingrejsen) plus universernes egne scannere.'},
+ {id:'sub',n:'Abonnement',s:'Næste 40 % · planlagt',f:'Trin 2 → 5',x:'Endnu ikke bygget. Byg det af de værktøjer, kerneuniverserne allerede har – ikke af nye.',plan:1},
+ {id:'fac',n:'Keynote · workshop · ledergruppe',s:'Bogen bliver til et møde',f:'Trin 4 · Mød ham i rummet',x:'Foredrag, workshops og ledergruppesessioner på en bog. Facilitatormaterialet følger dig, ikke licensen.'},
+ {id:'ret',n:'Executive coaching',s:'Øverste 20 % + overlappet · fast retainer, 9 mdr.',f:'Trin 5 · Forløbet',x:'Din personlige tilstedeværelse – det, AI ikke kan. Bundpladen alt andet bør klikke ned i.',core:1},
+ {id:'seg',n:'SEG/SSI',s:'Strategy Execution Governance',f:'Trin 6 · Organisationen',x:'Tidlig varsling og beslutningsstøtte for direktion og bestyrelse – via fortrolig 1:1-dialog.'}];
+const LN={
+ kar:{n:'Karakterlinjen',d:'Hvem du er, når presset er reelt',sh:'Samme køber: CEO og ledergruppen, der ansætter og udvikler ledere. Samme tese: kompetence åbner døren, karakter holder den åben.',mv:'Retainerens kerne. Selvindsigt er indgangen, Du ansætter på CV er argumentet.'},
+ eks:{n:'Eksekveringslinjen',d:'Fra strategi til arbejdsdag',sh:'Fire universer taler til CEO, COO og CSO om det samme: at få det vigtigste gjort.',mv:'Fremstil dem som én linje med SEG/SSI som toppen – ikke fire tilbud.'},
+ baer:{n:'Bæreevnelinjen',d:'Kan du – og I – holde til det?',sh:'Personlig og organisatorisk bæreevne: stress, trivsel og langtidsholdbarhed i toppen.',mv:'Gør Executive Coaching 2027 til hoveddøren. Lad HCS hvile, til SEG/SSI er bevist.'},
+ sam:{n:'Samtalelinjen',d:'Det, der skal siges',sh:'Kompetencen (Den svære samtale), det organisatoriske problem (Samtalegæld) og fundamentet (EQ).',mv:'Én linje fra individ til organisation. EQ bliver på sit eget brand.'},
+ forf:{n:'Forfatterskabet',d:'Dig som forfatter',sh:'Personlige bøger med egne læsere og egen tone.',mv:'Egen hylde. Broen går kun via tvillingebogen – må ikke trække på forretningens tid.'}};
+const U=[
+ {id:'du',g:'K',n:'Du ansætter på CV – men du leder på karakter',p:['K'],ln:'kar',st:'Udgivet 7. nov 2026',v:'Kerne',d:'Karakter trumfer kompetence, når AI leverer fagligheden. Tvilling til Det vigtigste.',t:['30 Dages Karakterudfordring','Stjernekortet'],l:['ret','fac','free']},
+ {id:'ana',g:'K',n:'En anatomi af topledelse',p:['K','L'],ln:'kar',st:'Bog · C-Level Serien, 10 papers',v:'Kerne',d:'Selvbedrag, karakter under pres og klarhed i toppen. Følger med brevet til private topchefer.',t:['Personlig side på /til/'],l:['ret','fac']},
+ {id:'ahold',g:'K',n:'A-holdet',p:['K','D'],ln:'kar',st:'Bog · Serie 04',v:'Støtte',d:'At samle, udvikle og fastholde ledelsesholdet. Bro mellem karakter og eksekvering.',t:['HOLD™'],l:['fac','seg']},
+ {id:'sam',g:'K',n:'Den svære samtale',p:['K','D'],ln:'sam',st:'Univers FINAL · ingen fast lancering',v:'Støtte',d:'Kompetencen bag den nødvendige samtale – fundamentet for Samtalegæld.',t:['Speaksheet – 7 trin','Øvelsesrum','Samtaleplatformen'],l:['free','fac','ret']},
+ {id:'eq',g:'K',n:'Kan EQ trænes?',p:['K'],ln:'sam',st:'Bog 1. dec 2026 · eq-profile.com',v:'Eget brand',d:'Står alene på eq-profile.com uden links til friisnaes.com.',t:['EQ Profile-testen'],l:[]},
+ {id:'strat',g:'D',n:'Strategi. Eksekveret!',p:['D'],ln:'eks',st:'Bog · Serie 01',v:'Kerne',d:'Maksimalt output, minimal indsats – ti udfordringer og én model.',t:['OPI-måltal','FASEL-model'],l:['fac','seg','ret']},
+ {id:'ssf',g:'D',n:'Struktur sætter fri',p:['D'],ln:'eks',st:'Bog · Serie 05 · Complete Universe',v:'Kerne',d:'Arbejdsdagen som arkitektur: Designgraden™ og TAKT™.',t:['Designgrad-scanner','TAKT™','Kapacitetsregnskabet™'],l:['free','fac','seg']},
+ {id:'kom',g:'D',n:'Kom. Til. Tiden.',p:['D','K'],ln:'eks',st:'E-bog',v:'Støtte',d:'Ledelse starter med respekt for tiden – den ressource, du aldrig får igen.',t:['Punktlighed-siden'],l:['free']},
+ {id:'el',g:'D',n:'Executive Longevity',p:['D'],ln:'baer',st:'Bog · Serie 03',v:'Støtte',d:'Kan du stadig præstere på højt niveau om ti-femten år?',t:['ELI – Executive Longevity Index'],l:['ret','free']},
+ {id:'fdk',g:'D',n:'Før det knækker',p:['D','L'],ln:'baer',st:'Lanceret 1. dec 2026 · skjult',v:'Støtte',d:'Stress for medarbejder, leder og HR – bevidst uden salgselement.',t:['Øvelsesrum','For meget. For længe. For alene.'],l:['fac']},
+ {id:'triv',g:'D',n:'Trivsel',p:['D','L'],ln:'baer',st:'Samlet udgave FINAL 5. dec 2026 · skjult',v:'Støtte',d:'Et ledelsesvalg i toppen – fire greb med mindst indsats og størst effekt.',t:['Direktionens 90 dage'],l:['fac','ret']},
+ {id:'selv',g:'L',n:'Selvindsigt er en disciplin',p:['L','K'],ln:'kar',st:'Bog 1. dec 2026 · papers fra 1. marts 2027',v:'Kerne',d:'Coachingens egen bog: selvindsigt som en daglig disciplin.',t:['Indsigtsgab-scanneren','Selvrevisionen','Executive Career Architecture'],l:['ret','free']},
+ {id:'ec',g:'L',n:'Executive Coaching 2027',p:['L','D'],ln:'baer',st:'Bog udgivet · papers hver anden mandag',v:'Kerne',d:'3 måneder · 3 kvartaler · 3 år. Den intellektuelle position bag retaineren.',t:['Executive Sustainability Map','Før du hyrer en executive coach'],l:['ret','fac']},
+ {id:'kvart',g:'L',n:'Strategien sker mellem kvartalerne',p:['L','D'],ln:'eks',st:'Serie 06 · 10/10 papers',v:'Kerne',d:'Strategisk observabilitet – kategorien før produktet. Broen til SEG/SSI.',t:['SEO™ / SSI™'],l:['seg']},
+ {id:'sg',g:'L',n:'Samtalegæld',p:['L','K'],ln:'sam',st:'Koncept · kommer senere',v:'Parkeret',d:'Den svære samtale løftet til et organisatorisk ledelsessystem.',t:['Samtalegældsscan'],l:['seg']},
+ {id:'hcs',g:'L',n:'Human Capital Sustainability',p:['L'],ln:'baer',st:'Sat på pause',v:'Parkeret',d:'KPI\'er for organisatorisk bæreevne. Overlapper SEG/SSI.',t:['ORS™-demo'],l:['seg']},
+ {id:'vig',g:'F',n:'Det vigtigste, du ikke kan købe til dit barn',p:['K'],ln:'forf',st:'Udgivet 7. nov 2026',v:'Forfatterskab',d:'B2C-tvillingen: kompetence åbner døren, karakter holder den åben.',t:['Gaveværksted'],l:[]},
+ {id:'fer',g:'F',n:'Ferrari-motor med cykelbremser',p:['D'],ln:'forf',st:'Lancering 6. feb 2027',v:'Forfatterskab',d:'Din egen fortælling – du er forbundet anderledes.',t:[],l:[]},
+ {id:'dig',g:'F',n:'Digte101',p:['K'],ln:'forf',st:'Δ+ og Σ= udgivet · Ω0 undervejs',v:'Forfatterskab',d:'101 digte – om ansvar frem for smerte.',t:[],l:[]}];
+const VS=['Kerne','Støtte','Forfatterskab','Eget brand','Parkeret'];
+const FLOW=[
+ {n:'Bliv set',d:'Du er den, der holder målgruppen opdateret.',i:['LinkedIn','Ugens C-level brief og mandagsmail','Kronikker og debatindlæg','Artikelbasen']},
+ {n:'Mærk det selv',d:'Gratis – og uden at nogen ringer.',i:['Værktøjskassen, Spor 1–4','Papers i Executive Library','Designgrad-scanner','Executive Sustainability Map','Indsigtsgab-scanneren']},
+ {n:'Få bogen',d:'Bogen som gave og visitkort – ikke som salgsvare.',i:['Personlige breve om tirsdagen','Personlig side på /til/','En anatomi af topledelse til private topchefer','Ledergruppelicens']},
+ {n:'Mød dig i rummet',d:'Her bliver tilliden personlig.',i:['Keynote','Workshop','Ledergruppesession på en bog'],neck:1},
+ {n:'Forløbet',d:'Bundpladen – alt andet bygger herpå.',i:['Executive coaching, fast retainer','9 måneders binding','Sparring med kort varsel ved kritiske beslutninger'],base:1},
+ {n:'Organisationen',d:'Fra én leder til hele toppen.',i:['Flere ledere i samme organisation','SEG/SSI','Samtalegæld – senere']}];
+const KEY='byggepladen_dom_v1';let saved={};
+try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){saved={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}};
+const vOf=u=>saved[u.id]||u.v;
+const $=s=>document.querySelector(s);
+const uById=id=>U.find(u=>u.id===id), lById=id=>LEV.find(l=>l.id===id);
+let sel=null,filt=null;
+
+$('#stats').innerHTML=[[U.filter(u=>u.g!=='F').length,'forretningsuniverser'],[U.filter(u=>u.g==='F').length,'på egen hylde'],[3,'koblinger'],[4,'linjer på tværs'],[1,'bundplade']].map(([n,t])=>`<div><b>${n}</b>${t}</div>`).join('');
+
+$('#phil').innerHTML=['K','D','L'].map(k=>`<button class="knob" data-p="${k}" aria-pressed="false" style="--pc:${P[k].c}"><i></i><div><b>${P[k].n}</b><span>${P[k].s}</span></div></button>`).join('');
+
+function renderCols(){
+ $('#cols').innerHTML=['K','D','L','F'].map(g=>`<div class="col"><h3>${P[g].n}</h3><p>${P[g].s}</p>${U.filter(u=>u.g===g).map(u=>{const v=vOf(u),sc=u.p[1];return `<button class="brick" data-u="${u.id}" style="--pc:${P[u.g==='F'?'F':u.p[0]].c}${sc?';--sc:'+P[sc].c:''}"><span class="st"><i></i><i></i><i></i></span>${sc?'<span class="sec" title="Anden kobling: '+P[sc].n+'"></span>':''}<b>${u.n}</b><small>${u.st}</small><span class="v ${v==='Kerne'?'kerne':''}">${v}</span></button>`}).join('')}</div>`).join('');
+}
+$('#levs').innerHTML=LEV.map(l=>`<button class="lev ${l.core?'core':''} ${l.plan?'plan':''}" data-l="${l.id}"><b>${l.n}</b><span>${l.s}</span></button>`).join('');
+
+function related(){
+ if(!sel)return null;
+ if(sel.t==='u'){const u=uById(sel.id);return{u:new Set([u.id]),sib:new Set(U.filter(x=>x.ln===u.ln).map(x=>x.id)),l:new Set(u.l)}}
+ const s=new Set(U.filter(x=>x.l.includes(sel.id)).map(x=>x.id));return{u:s,sib:s,l:new Set([sel.id])};
+}
+function apply(){
+ const r=related();
+ document.querySelectorAll('.brick').forEach(b=>{const u=uById(b.dataset.u);let d=false;
+  if(filt&&!u.p.includes(filt))d=true;
+  if(r&&!r.sib.has(u.id))d=true;
+  b.classList.toggle('dim',d);b.classList.toggle('on',!!r&&r.u.has(u.id)&&(sel.t==='u'?u.id===sel.id:true));});
+ document.querySelectorAll('.lev').forEach(b=>{b.classList.toggle('on',!!r&&r.l.has(b.dataset.l));b.classList.toggle('dim',!!r&&!r.l.has(b.dataset.l))});
+ document.querySelectorAll('.knob').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===filt));
+ draw();
+}
+function draw(){
+ const svg=$('#wires'),bd=$('#board');svg.innerHTML='';if(!sel)return;
+ const B=bd.getBoundingClientRect(),pairs=[];
+ if(sel.t==='u'){const u=uById(sel.id);u.l.forEach(l=>pairs.push([u.id,l,u]))}
+ else U.filter(x=>x.l.includes(sel.id)).forEach(x=>pairs.push([x.id,sel.id,x]));
+ svg.innerHTML=pairs.map(([uid,lid,u])=>{
+  const a=bd.querySelector(`[data-u="${uid}"]`).getBoundingClientRect(),b=bd.querySelector(`[data-l="${lid}"]`).getBoundingClientRect();
+  const x1=a.left+a.width/2-B.left,y1=a.bottom-B.top,x2=b.left+b.width/2-B.left,y2=b.top-B.top,m=(y2-y1)*.5;
+  return `<path d="M${x1},${y1} C${x1},${y1+m} ${x2},${y2-m} ${x2},${y2}" stroke="${P[u.g==='F'?'F':u.p[0]].c}"/><circle cx="${x2}" cy="${y2}" r="4" fill="${P[u.g==='F'?'F':u.p[0]].c}"/>`}).join('');
+}
+const ro=new ResizeObserver(draw);ro.observe($('#board'));
+
+function panel(){
+ const el=$('#panel');
+ if(!sel){el.innerHTML=`<h3>Sådan læses pladen</h3><p class="s">Klik en klods for at se dens værktøjer, linje og hvor den lander i leverancen. Klik en del af bundpladen for at se, hvad der fodrer den.</p>
+ ${['K','D','L','F'].map(k=>`<div class="lg" style="--pc:${P[k].c}"><i></i>${P[k].n}</div>`).join('')}
+ <h4>Fire linjer på tværs</h4>${Object.entries(LN).filter(([k])=>k!=='forf').map(([k,x])=>`<p><b>${x.n}</b> – ${x.d}</p>`).join('')}
+ <h4>Det, pladen viser</h4><p>Abonnementet har ingen ledninger endnu, og fire universer lander kun i facilitering. Værdien hober sig op dér, hvor mange ledninger mødes: Executive coaching.</p>`;return}
+ if(sel.t==='u'){const u=uById(sel.id),x=LN[u.ln];
+  el.innerHTML=`<button class="close" data-x>Luk</button><h3>${u.n}</h3><p class="s">${u.st}</p><p>${u.d}</p>
+  <h4>Koblinger</h4>${u.p.map((k,i)=>`<span class="chip">${P[k].n}${i?' (anden)':''}</span>`).join('')}
+  <h4>Linje</h4><p><b>${x.n}</b> – ${x.sh}</p>
+  <h4>Værktøjer</h4>${u.t.length?u.t.map(t=>`<span class="chip">${t}</span>`).join(''):'<p class="s">Ingen – og det er fint for en personlig bog.</p>'}
+  <h4>Lander i leverancen</h4>${u.l.length?u.l.map(l=>`<button class="chip lnk" data-gl="${l}">${lById(l).n}</button>`).join(''):'<p class="s">Uden for bundpladen.</p>'}
+  <h4>Din dom</h4><select id="dom">${VS.map(v=>`<option ${v===vOf(u)?'selected':''}>${v}</option>`).join('')}</select>
+  <p class="s" style="margin-top:6px">Mit forslag: ${u.v}</p>`;
+  $('#dom').onchange=e=>{saved[u.id]=e.target.value;if(saved[u.id]===u.v)delete saved[u.id];save();renderCols();apply();renderK()};
+ }else{const l=lById(sel.id),f=U.filter(x=>x.l.includes(l.id));
+  el.innerHTML=`<button class="close" data-x>Luk</button><h3>${l.n}</h3><p class="s">${l.f}</p><p>${l.x}</p>
+  <h4>Fodres af ${f.length} univers${f.length===1?'':'er'}</h4>${f.length?f.map(u=>`<button class="chip lnk" data-gu="${u.id}">${u.n}</button>`).join(''):'<p>Ingen endnu. Det er netop pointen: abonnementet bør bygges af de værktøjer, kerneuniverserne allerede har.</p>'}`;
+ }
+}
+function pick(s){sel=s&&sel&&sel.t===s.t&&sel.id===s.id?null:s;apply();panel();if(sel&&innerWidth<1000)$('#panel').scrollIntoView({behavior:'smooth',block:'start'})}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.brick'),l=e.target.closest('.lev'),k=e.target.closest('.knob'),gu=e.target.closest('[data-gu]'),gl=e.target.closest('[data-gl]');
+ if(b)pick({t:'u',id:b.dataset.u});else if(l)pick({t:'l',id:l.dataset.l});
+ else if(gu){sel=null;pick({t:'u',id:gu.dataset.gu})}else if(gl){sel=null;pick({t:'l',id:gl.dataset.gl})}
+ else if(e.target.closest('[data-x]')){sel=null;apply();panel()}
+ else if(k){filt=filt===k.dataset.p?null:k.dataset.p;apply()}
+});
+
+$('#steps').innerHTML=FLOW.map((s,i)=>`<div class="step ${s.base?'base':''} ${s.neck?'neck':''}">${s.neck?'<span class="flag">Flaskehalsen</span>':''}<div class="n">${i+1}</div><h3>${s.n}</h3><p>${s.d}</p><ul>${s.i.map(x=>`<li>${x}</li>`).join('')}</ul>${s.neck?'<p style="margin:10px 0 0;color:var(--ink)">Bogen sendes, men skridtet hertil afhænger af, at modtageren selv vender tilbage. Én klar invitation i brevet gør trin 3 til en bro i stedet for en endestation.</p>':''}</div>`).join('');
+
+$('#zones').innerHTML=Object.entries(LN).map(([k,x])=>{const m=U.filter(u=>u.ln===k);return `<div class="zone"><h3>${x.n}</h3><p class="d">${x.d} · ${m.length} universer</p><p>${m.map(u=>`<span class="chip">${u.n}</span>`).join('')}</p><p><b>Det, de deler:</b> ${x.sh}</p><p class="mv"><b>Koncentration:</b> ${x.mv}</p></div>`}).join('');
+
+const MC=[['K','Karakter'],['D','Disciplin'],['L','Klarhed'],['free','Gratis'],['fac','Facilitering'],['ret','Coaching'],['seg','SEG/SSI']];
+$('#mx').innerHTML=`<thead><tr><th>Univers</th>${MC.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${Object.entries(LN).map(([k,x])=>`<tr class="grp"><td colspan="${MC.length+1}">${x.n}</td></tr>`+U.filter(u=>u.ln===k).map(u=>`<tr><td>${u.n}</td>${MC.map(([c],i)=>{let h='';if(i<3){const j=u.p.indexOf(c);if(j>-1)h=`<span class="dot ${j?'ring':''}" style="--pc:${P[c].c}"></span>`}else if(u.l.includes(c))h=`<span class="dot" style="--pc:var(--ink)"></span>`;return `<td>${h}</td>`}).join('')}</tr>`).join('')).join('')}</tbody>`;
+
+function renderK(){
+ const C=[['Kerne','Fasthold og byg på','k1'],['Støtte','Bring i spil via linjen',''],['Adskilt','Egen hylde eller eget brand',''],['Parkeret','Hvil, til kernen er bevist','']];
+ $('#kgrid').innerHTML=C.map(([n,d,c])=>{const m=U.filter(u=>{const v=vOf(u);return n==='Adskilt'?(v==='Forfatterskab'||v==='Eget brand'):v===n});return `<div class="kc ${c}"><h3>${n} · ${m.length}</h3><p class="d">${d}</p><ul>${m.map(u=>`<li>${u.n}</li>`).join('')||'<li>Ingen</li>'}</ul></div>`}).join('');
+}
+$('#reset').onclick=()=>{saved={};save();renderCols();apply();renderK();panel()};
+
+const views=['kort','flow','overlap','koncentration'];
+function show(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'kort';
+ views.forEach(x=>{$('#v-'+x).hidden=x!==v});
+ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+ if(v==='kort')requestAnimationFrame(draw);}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.v;show()});
+addEventListener('hashchange',show);
+renderCols();panel();renderK();show();apply();
+}
+</script>
+</body>
+</html>
